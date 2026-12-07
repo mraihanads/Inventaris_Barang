@@ -5,46 +5,94 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\LokasiBarangController;
 use App\Http\Controllers\PerolehanBarangController;
-use App\Http\Controllers\PenggunaController;
 
-// =========================
-// 🔹 PAGE UTAMA
-// =========================
-Route::get('/', fn() => view('pagehome.index'))->name('home');
+/*
+|--------------------------------------------------------------------------
+| 🌐 PUBLIK
+|--------------------------------------------------------------------------
+*/
+Route::get('/', fn () => view('pagehome.index'))->name('home');
 
-// =========================
-// 🔹 HALAMAN RUANGAN (Publik)
-// =========================
-Route::get('/ruangan-publik', [LokasiBarangController::class, 'publicIndex'])->name('ruangan.public');
+Route::get('/ruangan-publik', [LokasiBarangController::class, 'publicIndex'])
+    ->name('ruangan.public');
 
-// =========================
-// 🔹 HALAMAN BARANG (Publik)
-// =========================
-Route::get('/ruangan/{id}/barang', [App\Http\Controllers\LokasiBarangController::class, 'showBarang'])->name('barang.per.ruangan');
+Route::get('/ruangan/{id}/barang', [LokasiBarangController::class, 'showBarang'])
+    ->name('barang.per.ruangan');
 
-// =========================
-// 🔹 AUTH ROUTES (login/register)
-// =========================
+/*
+|--------------------------------------------------------------------------
+| 🔐 AUTH ROUTES
+|--------------------------------------------------------------------------
+*/
 require __DIR__ . '/auth.php';
 
-// =========================
-// 🔹 ADMIN AREA (BUTUH LOGIN)
-// =========================
-Route::middleware(['auth'])->group(function () {
+/*
+|--------------------------------------------------------------------------
+| 🔁 DASHBOARD REDIRECT (SETELAH LOGIN)
+|--------------------------------------------------------------------------
+*/
+Route::get('/dashboard', function () {
+    $user = auth()->user();
 
-    // Dashboard Admin
-    Route::get('/admin/dashboard', fn() => view('admin.dashboard'))->name('admin.dashboard');
+    if ($user->role === 'admin') {
+        return redirect()->route('admin.dashboard');
+    }
 
-    // Redirect /dashboard → admin.dashboard
-    Route::get('/dashboard', fn() => redirect()->route('admin.dashboard'))->name('dashboard');
+    if ($user->role === 'staf') {
+        return redirect()->route('staf.dashboard');
+    }
 
-    // Profil Pengguna
+    abort(403, 'Role tidak dikenali');
+})->middleware('auth')->name('dashboard');
+
+/*
+|--------------------------------------------------------------------------
+| 👤 PROFIL (ADMIN & STAF)
+|--------------------------------------------------------------------------
+*/
+Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
 
-    // CRUD Data
-    Route::resource('barang', BarangController::class);
+/*
+|--------------------------------------------------------------------------
+| 🛠️ ADMIN AREA
+|--------------------------------------------------------------------------
+| role = admin
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'role:admin'])->group(function () {
+
+    Route::get('/admin/dashboard', fn () => view('admin.dashboard'))
+        ->name('admin.dashboard');
+
     Route::resource('lokasi', LokasiBarangController::class);
     Route::resource('perolehan', PerolehanBarangController::class);
+});
+
+/*
+|--------------------------------------------------------------------------
+| 👷 STAF DASHBOARD
+|--------------------------------------------------------------------------
+| role = staf
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'role:staf'])->group(function () {
+
+    Route::get('/staf/dashboard', fn () => view('staf.dashboard'))
+        ->name('staf.dashboard');
+});
+
+/*
+|--------------------------------------------------------------------------
+| 📦 BARANG (ADMIN & STAF)
+|--------------------------------------------------------------------------
+| - Admin : semua barang
+| - Staf  : otomatis dibatasi di controller (ruangan sendiri)
+|--------------------------------------------------------------------------
+*/
+Route::middleware('auth')->group(function () {
+    Route::resource('barang', BarangController::class);
 });

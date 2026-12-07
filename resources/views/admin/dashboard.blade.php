@@ -1,21 +1,35 @@
 @extends('admin.layout.main')
 @section('page_heading','Dashboard')
+
 @section('content')
 <div class="space-y-10 fade-in bg-white min-h-screen p-6">
 
-    {{-- Header --}}
+    {{-- HEADER --}}
     <div class="rounded-2xl border border-gray-200 bg-white shadow-sm p-8">
-        <h1 class="text-4xl font-bold text-gray-900">Selamat Datang Di Inventaris PNL</h1>
+        <h1 class="text-4xl font-bold text-gray-900">
+            @if(auth()->user()->role === 'admin')
+                Selamat Datang Di Inventaris PNL
+            @else
+                Dashboard Staf – Ruangan {{ auth()->user()->lokasiBarang->nama ?? '-' }}
+            @endif
+        </h1>
     </div>
 
-    {{-- Statistik Cards --}}
+    {{-- STATISTIK --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-        {{-- Total Barang --}}
+
+        {{-- TOTAL BARANG --}}
         <div class="card-clean group">
             <div class="flex justify-between items-center">
                 <div>
                     <p class="text-gray-500 text-sm font-medium">Total Barang</p>
-                    <h2 class="text-4xl font-bold text-gray-900 mt-2">{{ \App\Models\Barang::count() }}</h2>
+                    <h2 class="text-4xl font-bold text-gray-900 mt-2">
+                        @if(auth()->user()->role === 'admin')
+                            {{ \App\Models\Barang::count() }}
+                        @else
+                            {{ \App\Models\Barang::where('lokasi_barang_id', auth()->user()->lokasi_barang_id)->count() }}
+                        @endif
+                    </h2>
                 </div>
                 <div class="icon-circle group-hover:bg-gray-100">
                     <i class="fas fa-box text-gray-700 text-2xl"></i>
@@ -23,63 +37,74 @@
             </div>
         </div>
 
-        {{-- Total Lokasi --}}
-        <div class="card-clean group">
-            <div class="flex justify-between items-center">
-                <div>
-                    <p class="text-gray-500 text-sm font-medium">Total Lokasi</p>
-                    <h2 class="text-4xl font-bold text-gray-900 mt-2">{{ \App\Models\LokasiBarang::count() }}</h2>
-                </div>
-                <div class="icon-circle group-hover:bg-gray-100">
-                    <i class="fas fa-building text-gray-700 text-2xl"></i>
+        {{-- KHUSUS ADMIN --}}
+        @if(auth()->user()->role === 'admin')
+
+            {{-- TOTAL LOKASI --}}
+            <div class="card-clean group">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-gray-500 text-sm font-medium">Total Lokasi</p>
+                        <h2 class="text-4xl font-bold text-gray-900 mt-2">
+                            {{ \App\Models\LokasiBarang::count() }}
+                        </h2>
+                    </div>
+                    <div class="icon-circle group-hover:bg-gray-100">
+                        <i class="fas fa-building text-gray-700 text-2xl"></i>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        {{-- Total Perolehan --}}
-        <div class="card-clean group">
-            <div class="flex justify-between items-center">
-                <div>
-                    <p class="text-gray-500 text-sm font-medium">Total Perolehan</p>
-                    <h2 class="text-4xl font-bold text-gray-900 mt-2">{{ \App\Models\PerolehanBarang::count() }}</h2>
+            {{-- TOTAL PEROLEHAN --}}
+            <div class="card-clean group">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-gray-500 text-sm font-medium">Total Perolehan</p>
+                        <h2 class="text-4xl font-bold text-gray-900 mt-2">
+                            {{ \App\Models\PerolehanBarang::count() }}
+                        </h2>
+                    </div>
+                    <div class="icon-circle group-hover:bg-gray-100">
+                        <i class="fas fa-file-alt text-gray-700 text-2xl"></i>
+                    </div>
                 </div>
-        </div>
+            </div>
+
+        @endif
+
     </div>
 
 </div>
 
-{{-- CSS tambahan untuk gaya clean (SUDAH DIUBAH) --}}
+{{-- CSS TIDAK DIUBAH --}}
 <style>
     .card-clean {
-        /* Peningkatan Estetika */
         @apply bg-white border border-gray-100 rounded-3xl p-8 shadow-lg transition-all duration-500 ease-in-out;
-        /* Efek Hover Lebih Menarik */
-        transform: translate(0); /* Untuk memastikan transisi bekerja */
+        transform: translate(0);
     }
 
     .card-clean:hover {
         @apply shadow-2xl;
-        transform: translateY(-5px) scale(1.01); /* Naik sedikit dan membesar */
+        transform: translateY(-5px) scale(1.01);
     }
 
     .icon-circle {
-        /* Ukuran Lebih Besar dan Bentuk Lebih Bulat */
         @apply p-5 rounded-full flex items-center justify-center bg-gray-50 transition-all duration-300;
-        /* Penggunaan warna aksen */
-        color: #3b82f6; /* Menggunakan biru default Tailwind (Blue-500) sebagai contoh */
+        color: #3b82f6;
     }
 
     .group:hover .icon-circle {
-        @apply bg-blue-500/10; /* Latar belakang ikon berubah menjadi biru transparan */
+        @apply bg-blue-500/10;
     }
 
     .group:hover .icon-circle i {
-         @apply text-blue-600; /* Warna ikon menjadi biru saat hover */
+        @apply text-blue-600;
     }
-    
+
     .fade-in {
         animation: fadeInUp 0.8s ease-in-out;
     }
+
     @keyframes fadeInUp {
         from {
             opacity: 0;
@@ -92,4 +117,3 @@
     }
 </style>
 @endsection
-

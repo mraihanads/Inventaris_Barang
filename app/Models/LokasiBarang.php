@@ -12,9 +12,15 @@ class LokasiBarang extends Model
     protected $table = 'lokasi_barang';
     protected $fillable = ['nama', 'deskripsi'];
 
-    // Relasi: Lokasi punya banyak Barang
+    // 1 lokasi punya banyak barang
     public function barang()
     {
         return $this->hasMany(Barang::class, 'lokasi_barang_id');
+    }
+
+    // 1 lokasi punya banyak user (staf)
+    public function users()
+    {
+        return $this->hasMany(User::class, 'lokasi_barang_id');
     }
 }
